@@ -4,28 +4,39 @@ public class PlayerController : MonoBehaviour
 {
 
     public float speed = 5f;
+    public float jumpForce = 7f;
+    public Transform groundCheck;
+    public LayerMask groundLayer;
+    public Animator animator;
+    private bool hasJumped;
     private Rigidbody2D rb;
     private float moveInput;
+    private static readonly Vector2 GroundCheckSize = new Vector2(0.6f, 0.1f);
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-    
     }
 
     // Update is called once per frame
     void Update()
     {
         moveInput = Input.GetAxis("Horizontal");
-        if(moveInput > 0)
+
+        bool isGrounded = (!hasJumped || rb.linearVelocity.y <= 0f)
+            && Physics2D.OverlapBox(groundCheck.position, GroundCheckSize, 0f, groundLayer) != null;
+
+        if (isGrounded)
         {
-            transform.localScale = new Vector3(1, 1, 1);
+            hasJumped = Input.GetButtonDown("Jump");
+            if (hasJumped)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            }
         }
-        else if(moveInput < 0)
-        {
-            transform.localScale = new Vector3(-1, 1, 1);
-        }
+
+        animator.SetBool("isJumping", hasJumped || !isGrounded);
     }
 
     void FixedUpdate()
