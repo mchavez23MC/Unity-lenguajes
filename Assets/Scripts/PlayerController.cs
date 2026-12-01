@@ -22,6 +22,7 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (GameManage.Instance != null && GameManage.Instance.IsGameOver) return;
         moveInput = Input.GetAxis("Horizontal");
 
         bool isGrounded = (!hasJumped || rb.linearVelocity.y <= 0f)
@@ -33,6 +34,7 @@ public class PlayerController : MonoBehaviour
             if (hasJumped)
             {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                if (SoundManager.Instance != null) SoundManager.Instance.PlayJump();
             }
         }
 
